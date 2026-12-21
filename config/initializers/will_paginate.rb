@@ -27,15 +27,20 @@ module WillPaginate
       end
 
       def gap
-        tag :li, link('&hellip;'.html_safe, '#'), :class => 'disabled'
+        tag :li, disabled_item('&hellip;'.html_safe), :class => 'disabled'
       end
 
       def previous_or_next_page(page, text, classname, aria_label = nil)
-        tag :li, link(text, page || '#'), :'aria-label' => aria_label, :class => [(classname[0..3] if  @options[:page_links]), (classname if @options[:page_links]), ('disabled' unless page)].join(' ')
+        tag :li, (page ? link(text, page) : disabled_item(text)), :'aria-label' => aria_label, :class => [(classname[0..3] if  @options[:page_links]), (classname if @options[:page_links]), ('disabled' unless page)].join(' ')
       end
 
       def ul_class
          ["pagination", container_attributes[:class]].compact.join(" ")
+      end
+
+      # A span with no href is not a link, so the keyboard skips it.
+      def disabled_item(text)
+        tag :span, text, :'aria-disabled' => 'true'
       end
     end
 
@@ -56,15 +61,19 @@ module WillPaginate
       end
 
       def gap
-        tag :li, link('&hellip;'.html_safe, '#', :class => 'page-link'), :class => 'page-item disabled'
+        tag :li, disabled_item('&hellip;'.html_safe), :class => 'page-item disabled'
       end
 
       def previous_or_next_page(page, text, classname, aria_label = nil)
-        tag :li, link(text, page || '#', :class => 'page-link'), :'aria-label' => aria_label, :class => [(classname[0..3] if  @options[:page_links]), (classname if @options[:page_links]), ('disabled' unless page), 'page-item'].join(' ')
+        tag :li, (page ? link(text, page, :class => 'page-link') : disabled_item(text)), :'aria-label' => aria_label, :class => [(classname[0..3] if  @options[:page_links]), (classname if @options[:page_links]), ('disabled' unless page), 'page-item'].join(' ')
       end
 
       def ul_class
          ["pagination", container_attributes[:class]].compact.join(" ")
+      end
+
+      def disabled_item(text)
+        tag :span, text, :class => 'page-link', :'aria-disabled' => 'true'
       end
     end
   end
